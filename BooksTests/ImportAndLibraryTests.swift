@@ -188,6 +188,11 @@ final class BookImporterTests: XCTestCase {
     @MainActor
     func testImportNoticesAgreeInNumber() {
         XCTAssertNil(LibraryStore.notice(fileCount: 1, added: 1, duplicates: 0))
+        let sent = LibraryStore.notice(fileCount: 1, added: 1, duplicates: 0, confirming: "Dune")
+        XCTAssertEqual(sent?.title, "Added to Library")
+        XCTAssertEqual(sent?.detail, "Dune")
+        XCTAssertEqual(LibraryStore.notice(fileCount: 1, added: 0, duplicates: 1, confirming: "Dune")?.title,
+                       "Already in Your Library")
         XCTAssertNil(LibraryStore.notice(fileCount: 2, added: 0, duplicates: 0))
         XCTAssertEqual(LibraryStore.notice(fileCount: 3, added: 3, duplicates: 0)?.title, "Added 3 Books")
         XCTAssertEqual(LibraryStore.notice(fileCount: 3, added: 2, duplicates: 1)?.detail, "1 Book Already in Your Library")

@@ -73,11 +73,9 @@ struct RootView: View {
             guard case .success(let urls) = result else { return }
             Task { _ = await library.importBooks(from: urls, into: context) }
         }
+        // A book sent from another app is added, not opened: opening it would mark it started and put it in Continue.
         .onOpenURL { url in
-            Task {
-                let books = await library.importBooks(from: [url], into: context)
-                if let book = books.first { session = ReadingSession(book: book, sourceID: reduceMotion ? nil : "opened-\(book.id)") }
-            }
+            Task { _ = await library.importBooks(from: [url], into: context, confirmsSingleBook: true) }
         }
         .alert(failureSummary.title, isPresented: isShowingFailures) {
             Button("OK", role: .cancel) {}

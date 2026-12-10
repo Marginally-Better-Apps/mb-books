@@ -263,6 +263,10 @@ final class ReaderModel {
             spineIndex: locator.spineIndex, progression: locator.progression)
         if publication.layout == .prePaginated {
             updated.totalProgression = pageCount <= 1 ? 1 : Double(page) / Double(pageCount - 1)
+        } else if publication.layout == .reflowable, !isScrollMode,
+                  locator.spineIndex == publication.spine.count - 1, page >= pageCount - 1 {
+            // The book's last page is 100%, even when the final chapter fits on one page and reports its start.
+            updated.totalProgression = 1
         }
         location = updated
         self.page = page

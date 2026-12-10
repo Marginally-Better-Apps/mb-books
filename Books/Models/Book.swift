@@ -74,14 +74,15 @@ final class Book {
     var isNew: Bool { lastOpened == nil && !isFinished }
     var isReading: Bool { lastOpened != nil && !isFinished }
 
-    /// Progress rounded to a whole percent, at least 1% once a book has been opened, as Apple Books shows it.
+    /// Progress rounded to a whole percent: at least 1% once a book has been opened, and 100% only on the last page.
     var percentRead: Double {
         Double(Self.wholePercent(progress, opened: lastOpened != nil)) / 100
     }
 
     /// The whole percent shown for `progress` wherever progress appears, so Home and the reader agree.
     static func wholePercent(_ progress: Double, opened: Bool) -> Int {
-        let percent = Int((progress * 100).rounded())
+        // Rounding would show 100% a few pages from the end, so anything short of the end stops at 99%.
+        let percent = progress >= 1 ? 100 : min(99, Int((progress * 100).rounded()))
         return opened ? max(1, percent) : percent
     }
 
@@ -100,6 +101,13 @@ final class Book {
             return String(lowered.dropFirst(article.count))
         }
         return lowered
+    }
+
+    /// Puts a book back to unopened, taking it out of Continue.
+    func markUnread() {
+        lastOpened = nil
+        progress = 0
+        location = nil
     }
 
     func markFinished(_ finished: Bool) {

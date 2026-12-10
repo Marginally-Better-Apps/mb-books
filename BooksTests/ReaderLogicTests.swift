@@ -309,6 +309,23 @@ final class ReaderLogicTests: XCTestCase {
         XCTAssertEqual(Book.wholePercent(0.001, opened: true), 1, "An open book shows at least 1%, in the reader as on Home")
         XCTAssertEqual(Book.wholePercent(0.426, opened: true), 43)
         XCTAssertEqual(Book.wholePercent(1, opened: true), 100)
+        XCTAssertEqual(Book.wholePercent(0.996, opened: true), 99, "100% is only for the last page")
+        XCTAssertEqual(Book.wholePercent(0.999, opened: false), 99)
+    }
+
+    @MainActor
+    func testMarkUnreadTakesABookOutOfContinue() {
+        let book = Book(metadata: PublicationMetadata(title: "Book"), epubVersion: "3.0", layout: .reflowable,
+                        fileSize: 1, hasOriginalFile: true)
+        book.lastOpened = .now
+        book.progress = 0.4
+        book.location = Locator(spineIndex: 3, progression: 0.5)
+        XCTAssertTrue(book.isReading)
+        book.markUnread()
+        XCTAssertFalse(book.isReading)
+        XCTAssertTrue(book.isNew)
+        XCTAssertEqual(book.percentRead, 0)
+        XCTAssertNil(book.location)
     }
 
     func testSecondaryTextIsReadableOnEveryTheme() {

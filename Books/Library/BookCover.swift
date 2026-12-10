@@ -220,6 +220,9 @@ struct BookActions: View {
                 state.finishes += 1
             }
         }
+        if book.isReading {
+            Button("Mark as Unread", systemImage: "book.closed") { book.markUnread() }
+        }
         if let url = library.shareURL(for: book) {
             ShareLink("Share Book", item: url)
         }

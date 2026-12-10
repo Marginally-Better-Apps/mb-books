@@ -52,6 +52,17 @@ final class ReaderModelTests: XCTestCase {
         XCTAssertNil(model.searchReturn)
     }
 
+    func testTheLastPageIsTheWholeBookEvenWhenTheLastChapterIsOnePage() throws {
+        let (model, _) = try makeModel()
+        model.preferences.pageTurn = .slide
+        let last = model.publication.spine.count - 1
+        model.didRelocate(to: Locator(spineIndex: last), page: 0, pageCount: 1)
+        XCTAssertEqual(model.book.progress, 1)
+        XCTAssertEqual(model.progressPercent, 100)
+        model.didRelocate(to: Locator(spineIndex: last - 1), page: 0, pageCount: 1)
+        XCTAssertLessThan(model.book.progress, 1, "A one-page chapter before the end isn't the end")
+    }
+
     func testBackToResultsReopensTheSearchAndEndsWithAnySheet() throws {
         let (model, _) = try makeModel()
         model.show(result(spineIndex: 0))

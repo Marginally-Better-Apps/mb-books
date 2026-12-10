@@ -226,6 +226,24 @@ final class LibraryFlowTests: XCTestCase {
         app.buttons["listen.stop"].tap()
     }
 
+    func testMarkAsUnreadTakesABookOutOfContinue() throws {
+        // Starts from Home's Recently Added shelf, so it never depends on a tab switch right after launch.
+        let recent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The Sample Voyage'")).firstMatch
+        XCTAssertTrue(recent.waitForExistence(timeout: launchTimeout))
+        recent.tap()
+        XCTAssertTrue(app.webViews.staticTexts["Departure"].waitForExistence(timeout: launchTimeout))
+        showChrome()
+        app.buttons["reader.close"].tap()
+
+        let continued = app.buttons["continue.The Sample Voyage"]
+        XCTAssertTrue(continued.waitForExistence(timeout: 10), "Opening a book puts it in Continue")
+        continued.press(forDuration: 1.2)
+        let markUnread = app.buttons["Mark as Unread"]
+        XCTAssertTrue(markUnread.waitForExistence(timeout: 5))
+        markUnread.tap()
+        XCTAssertTrue(wait(for: continued, toMatch: "exists == false"), "An unread book leaves Continue")
+    }
+
     func testSettingsShowsAppearanceAndRepositoryLink() throws {
         XCTAssertTrue(app.buttons["settings.open"].firstMatch.waitForExistence(timeout: launchTimeout))
         app.buttons["settings.open"].firstMatch.tap()

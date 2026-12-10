@@ -37,9 +37,11 @@ final class LibraryStore {
 
     /// Imports files off the main actor and inserts them into the library.
     /// Returns the imported (or already present) books in order.
+    /// `confirmsSingleBook` names a lone new book in the notice, for books sent from another app.
     @discardableResult
-    func importBooks(from urls: [URL], into context: ModelContext) async -> [Book] {
+    func importBooks(from urls: [URL], into context: ModelContext, confirmsSingleBook: Bool = false) async -> [Book] {
         var imported: [Book] = []
+        var addedTitle: String?
         var added = 0
         var duplicates = 0
         importTotal += urls.count
@@ -56,7 +58,7 @@ final class LibraryStore {
             case .success(let book):
                 let (book, isDuplicate) = insert(book, into: context)
                 imported.append(book)
-                if isDuplicate { duplicates += 1 } else { added += 1 }
+                if isDuplicate { duplicates += 1 } else { added += 1; addedTitle = book.title }
             case .failure(let error):
                 reportFailure(error, fileName: url.lastPathComponent)
             }
@@ -67,7 +69,8 @@ final class LibraryStore {
             importCompleted = 0
         }
         try? context.save()
-        if let notice = Self.notice(fileCount: urls.count, added: added, duplicates: duplicates) {
+        if let notice = Self.notice(fileCount: urls.count, added: added, duplicates: duplicates,
+                                    confirming: confirmsSingleBook ? addedTitle : nil) {
             importNotice = notice
         }
         return imported
@@ -100,14 +103,15 @@ final class LibraryStore {
     }
 
     /// Confirms multi-book imports and explains files that were already in the library.
-    /// A single new book needs no notice: it appears in the library, or opens straight away.
-    static func notice(fileCount: Int, added: Int, duplicates: Int) -> ImportNotice? {
+    /// A single new book added in the app needs no notice, since it appears in the library; one sent
+    /// from another app passes its title as `confirming`, so the reader knows it arrived.
+    static func notice(fileCount: Int, added: Int, duplicates: Int, confirming title: String? = nil) -> ImportNotice? {
         let existing = String(inflecting: "^[\(duplicates) Book](inflect: true) Already in Your Library")
         if added == 0 {
             guard duplicates > 0 else { return nil }
             return ImportNotice(title: duplicates == 1 ? String(localized: "Already in Your Library") : existing)
         }
-        guard fileCount > 1 else { return nil }
+        guard fileCount > 1 else { return title.map { ImportNotice(title: String(localized: "Added to Library"), detail: $0) } }
         return ImportNotice(title: String(inflecting: "Added ^[\(added) Book](inflect: true)"),
                             detail: duplicates > 0 ? existing : nil)
     }
