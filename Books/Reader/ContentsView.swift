@@ -223,7 +223,7 @@ private struct AnnotationRow: View {
                         .lineLimit(3)
                 }
             } else {
-                Label("\(Int((annotation.locator.totalProgression * 100).rounded()))% through the book",
+                Label("\(Book.wholePercent(annotation.locator.totalProgression, opened: false))% through the book",
                       systemImage: "bookmark.fill")
                     .font(.callout)
                     .labelStyle(.titleAndIcon)

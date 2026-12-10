@@ -175,7 +175,7 @@ final class ReaderViewController: UIViewController {
         chapter.webView.navigationDelegate = self
         chapter.webView.uiDelegate = self
         chapter.webView.menuActions = BookWebView.MenuActions(
-            highlight: { [weak self] in Task { await self?.model.highlightSelection() } },
+            highlight: { [weak self] in Task { _ = await self?.model.highlightSelection() } },
             note: { [weak self] in Task { await self?.model.addNoteToSelection() } },
             search: { [weak self] text in
                 self?.model.searchQuery = text
